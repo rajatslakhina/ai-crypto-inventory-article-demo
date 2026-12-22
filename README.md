@@ -70,28 +70,29 @@ That is one run on five small files. It shows the loop works; it says nothing ab
 
 **The demo app:** clone, open `Demo.xcodeproj`, pick an iPhone Simulator, Build & Run. No other setup. `Scripts/run-on-simulator.sh` builds, launches each screen on a new Simulator device, waits for the app to report its first frame, takes both screenshots and deletes the device.
 
-**On your own code:** run the agent in the folder you want inventoried, and point `--root` at the same folder, so paths match and nothing extra (such as vendored `Pods` you didn't ask about) is scanned.
+**On your own code:** run the agent in the folder you want inventoried, and point `--root` at the same folder, so paths match and nothing extra (such as vendored `Pods` you didn't ask about) is scanned. Keep the inventory file outside that folder.
 
 ```bash
 cd your-app/Sources
+out="$(mktemp)"
 claude -p "$(cat path/to/Prompts/crypto-inventory.md)" --model sonnet \
   --tools "Read,Grep,Glob" --allowedTools "Read,Grep,Glob" \
   --restricted --strict-mcp-config \
-  --output-format json < /dev/null | jq -r .result > "$TMPDIR/cbom.json"
-mv "$TMPDIR/cbom.json" cbom.json
+  --output-format json < /dev/null | jq -r .result > "$out"
+mv "$out" ../crypto-inventory.json
 swift run --package-path path/to/ai-crypto-inventory-article-demo \
-  cbom-check --root . --inventory cbom.json
+  cbom-check --root . --inventory ../crypto-inventory.json
 ```
 
-The JSON is written outside the folder first, so the agent never sees an empty or stale `cbom.json` while it works.
+The inventory lives in the parent folder, so a later run never sees an old or half-written copy among the files it scans (and with `--restricted` it can't read outside `Sources` at all).
 
 - `--tools` limits the session's built-in tools to Read, Grep and Glob, and `--allowedTools` approves only those. The prompt's "report only" line is an instruction; the flags are what limit the session.
 - `--restricted` confines the file tools to the working directory (and removes the tools that run commands). Without it, reads are not limited to the folder you start in: with the same flags minus `--restricted`, a test prompt read `/etc/hosts`; with `--restricted` the read was denied. The recorded run did not use it.
-- `--strict-mcp-config` loads no MCP servers. The recorded run did not pass it either, so MCP servers from my local configuration could load there (none were approved). I checked these flags with short test prompts on Claude Code 2.1.351; the recorded inventory came from the command in `Evidence/live-run-1/run.json`.
-- **Secrets:** an agent looking for cryptography will open key files and config it finds (`.p12`, `.pem`, `.env`, service plists), and what it reads goes to your model provider and can end up in the `note` and `lookedAt` text of `cbom.json`. Use `--restricted`, run it in a container or VM that holds only the checkout, and read those fields before you commit the file.
+- `--strict-mcp-config` loads no MCP servers. The recorded run did not pass it either, so MCP servers from my local configuration could load there (none were approved). I checked these flags with short test prompts on Claude Code 2.1.351, and ran the command above once end to end with `--model haiku` (`Evidence/command-check/`: 9 rows, pass). The recorded inventory the article reports came from the command in `Evidence/live-run-1/run.json`.
+- **Secrets:** an agent looking for cryptography will open key files and config it finds (`.p12`, `.pem`, `.env`, service plists), and what it reads goes to your model provider and can end up in the `note` and `lookedAt` text of the inventory file. Use `--restricted`, run it in a container or VM that holds only the checkout, and read those fields before you commit the file. `cbom-check` prints `note` and `lookedAt` too, so they also appear in CI logs.
 - **Untrusted input:** the code being scanned is input to the agent; a comment in vendored code can try to steer it. The checker catches rows the code contradicts, not a quietly short inventory outside the 22 patterns.
 
-**In CI:** commit `cbom.json` and run the `swift run --package-path ... cbom-check` line above. Rows cite line numbers, so an edit that moves or changes a cited line, or adds a use the scanner can see, fails the check; re-run the agent and commit the new file when it does. New cryptography outside the 22 patterns won't fail it.
+**In CI:** commit `crypto-inventory.json` and run the `swift run --package-path ... cbom-check` line above. Rows cite line numbers, so an edit that changes a cited line, or moves it so the cited line no longer matches, fails the check, as does a scanner-known algorithm appearing in a file where the inventory has no row for it. A new use of an algorithm the file's row already covers does not fail it, and nor does new cryptography outside the 22 patterns; re-run the agent after crypto changes.
 
 **As a dependency:**
 
@@ -109,7 +110,7 @@ The JSON is written outside the folder first, so the agent never sees an empty o
 
 **What does a pass guarantee?** Only that no row was disproved and nothing the scanner knows is missing. Not covered: Objective-C, C, binary frameworks, server code and configuration; Swift APIs outside the 22 patterns, such as `CCCrypt`, `CCHmac`, `SecKeyAlgorithm` constants, `kSecAttrKeyTypeEC`, HPKE cipher-suite constants (`.P256_SHA256_AES_GCM_256` and the like, since `_` counts as part of an identifier) and certificate pinning code; code inside string interpolation, which is treated as part of the string; and Swift files in hidden folders, which the loader skips. Evidence-only rows are the agent's claims, and data lifetimes and a `SecKey`'s purpose are the agent's reading.
 
-**What does it cost?** The recorded run: 8 turns, about 26 seconds, $2.18 as estimated by the CLI. Almost all of that was context, not the five files: 515,133 tokens written to cache and 992,810 read across the turns, against 2,478 output tokens (`Evidence/live-run-1/run.json` has the breakdown). That run loaded my full local setup; a one-line test with `--strict-mcp-config` started with about 29,000 context tokens. For a large app, running per module also keeps each session's code context small.
+**What does it cost?** The recorded run: 8 turns, about 26 seconds, $2.18 as estimated by the CLI. Most of that, I believe, was context rather than the five files: 515,133 tokens written to cache and 992,810 read across the turns, against 2,478 output tokens (`Evidence/live-run-1/run.json` has the breakdown). That run loaded my full local setup; a one-line Haiku test with `--strict-mcp-config` started with about 29,000 context tokens. Running per module keeps each session's code context small, but each session pays the fixed setup context again.
 
 **Where does my code go?** To your model provider, as in any agent session, including anything the agent opens while looking. See "Secrets" above.
 
@@ -128,7 +129,8 @@ The JSON is written outside the folder first, so the agent never sees an empty o
 | `Tests/CryptoInventoryTests/` | Swift Testing tests, including the sample results above |
 | `Demo/`, `Demo.xcodeproj` | iPhone demo app, the five sample Swift files and the hand-written sample inventory |
 | `Prompts/crypto-inventory.md` | The agent prompt |
-| `Evidence/live-run-1/` | The live agent run: prompt used, inventory, run metadata, checker output |
+| `Evidence/live-run-1/` | The recorded live agent run: prompt used, inventory, run metadata, checker output |
+| `Evidence/command-check/` | One end-to-end check of the README command, with Haiku |
 | `Scripts/` | Simulator run and mutation test |
 
 ## Verification

@@ -1,0 +1,7 @@
+verdict: pass
+rows: 9 (rule-checked 6, evidence-only 2, unconfirmed 1, rejected 0)
+missing from the inventory: 0
+READ IT C5 Chat/SessionKeys.swift:12: aes-gcm is the agent's claim; no scanner rule confirms it
+READ IT C9 Storage/LocalVault.swift:19: hmac-sha256 is the agent's claim; no scanner rule confirms it
+FOLLOW UP C3: HKDF with SHA-256 derives the backup encryption key from the ECDH secret. HKDF-SHA256 is not in the algorithm list, so it is recorded as unknown. Lifetime is 'years' from the file comment 'Backups are kept for years.' (looked at: Sources/**/*.swift searched for CryptoKit, Security, CommonCrypto and KDF API names, Backup/BackupKeyExchange.swift read in full)
+exit code: 0
