@@ -4,6 +4,8 @@
 Each pattern must occur exactly once in its file (checked before any run),
 so a refactor that moves code makes this script fail loudly instead of
 silently testing nothing. Restores every file afterwards.
+Not mutated, as equivalent: in Verifier.locate, `r.count == k.count` and `r.count >= e.count`
+(the whitespace-collapsed fallback gives the same answer when either guard is changed).
 Usage: python3 Scripts/mutation-test.py   (exit 0 only if every mutant is killed)
 """
 import pathlib, subprocess, sys
@@ -46,6 +48,8 @@ MUTANTS = [
     (S + "Verifier.swift", "return squash(raw).contains(squashed) ? .onlyInCommentOrString : .absent", "return .absent"),
     (S + "Verifier.swift", "if (row.lookedAt ?? []).allSatisfy({", "if (row.lookedAt ?? []).contains(where: {"),
     (S + "Verifier.swift", "return RowResult(row: row, trust: problems.isEmpty ? .unconfirmed : .rejected, problems: problems)", "return RowResult(row: row, trust: .unconfirmed, problems: problems)"),
+    (S + "CodeLines.swift", "guard k + p.count <= c.count else { return false }", "guard k + p.count < c.count else { return false }"),
+    (S + "CodeLines.swift", "func at(_ k: Int) -> Unicode.Scalar? { k < c.count ? c[k] : nil }", "func at(_ k: Int) -> Unicode.Scalar? { k <= c.count ? c[k] : nil }"),
     (S + "Ranking.swift", "if a.priority != b.priority { return a.priority < b.priority }", "if a.priority != b.priority { return a.priority > b.priority }"),
     (S + "Ranking.swift", "case (_?, nil): return true", "case (_?, nil): return false"),
     (S + "Scanner.swift", "guard !needle.isEmpty, chars.count >= needle.count else { return false }", "guard !needle.isEmpty, chars.count > needle.count else { return false }"),

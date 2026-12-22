@@ -94,7 +94,7 @@ The inventory lives in the parent folder, so a later run never sees an old or ha
 
 **If a file shows an evidence-only row and a missing use for the same algorithm,** the row cites a call site (such as `try key.signature(for: body)`), which no scanner rule matches. Cite the line that names the type or constant instead (such as `Curve25519.Signing.PrivateKey()` or `kSecAttrKeyTypeRSA`).
 
-**In CI:** commit `crypto-inventory.json` and run the `swift run --package-path ... cbom-check` line above. Rows cite line numbers and, as the prompt asks, quote the whole line, so an edit that changes a cited line (beyond whitespace) or moves it fails the check; a row that quotes only part of the line fails only when that part changes. The check also fails when a scanner-known algorithm appears in a file where the inventory has no rule-checked row for it. A new use of an algorithm the file's row already covers does not fail it, and nor does new cryptography outside the 22 patterns; re-run the agent after crypto changes.
+**In CI:** commit `crypto-inventory.json` and run the `swift run --package-path ... cbom-check` line above. Rows cite line numbers and, as the prompt asks, quote the whole line, so most edits that change or move a cited line fail the check. An edit that only adds text around the quoted code of a rule-checked row (a modifier, a trailing call or comment) does not, and a row that quotes only part of the line fails only when that part changes. The check also fails when a scanner-known algorithm appears in a file where the inventory has no rule-checked row for it. A new use of an algorithm the file's row already covers does not fail it, and nor does new cryptography outside the 22 patterns; re-run the agent after crypto changes.
 
 **As a dependency:**
 

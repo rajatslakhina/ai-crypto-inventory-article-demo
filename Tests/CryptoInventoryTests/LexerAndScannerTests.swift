@@ -68,6 +68,11 @@ struct CodeLinesTests {
         #expect(Verifier.verify(Inventory(rows: [row]), against: [file]).rows.first?.problems == [.evidenceInCommentOrString])
     }
 
+    @Test func fileEndingInACommentOrAHashIsHandledAtTheLastCharacter() {
+        #expect(CodeLines("a //").codeOnly == ["a   "])
+        #expect(CodeLines("a #").codeOnly == ["a #"])
+    }
+
     @Test func windowsLineEndings() {
         let lines = CodeLines("a\r\nP256.Signing\r\n")
         #expect(lines.raw == ["a", "P256.Signing", ""])
