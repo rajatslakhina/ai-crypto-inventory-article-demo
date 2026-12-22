@@ -134,6 +134,7 @@ The inventory lives in the parent folder, so a later run never sees an old or ha
 | `Evidence/live-run-1/` | The recorded live agent run: prompt used, inventory, run metadata, checker output |
 | `Evidence/command-check/` | One end-to-end check of the README command, with Haiku |
 | `Scripts/` | Simulator run and mutation test |
+| `Docs/images/` | The article's header, diagram and Simulator images |
 
 ## Verification
 
