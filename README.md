@@ -84,7 +84,7 @@ swift run --package-path path/to/ai-crypto-inventory-article-demo \
   cbom-check --root . --inventory ../crypto-inventory.json
 ```
 
-The inventory lives in the parent folder, so a later run never sees an old or half-written copy among the files it scans (and with `--restricted` it can't read outside `Sources` at all).
+The inventory lives in the parent folder, so a later run never sees an old or half-written copy among the files it scans (and `--restricted` confines its file tools to `Sources`; in my test it blocked a Read of `/etc/hosts`).
 
 - `--tools` limits the session's built-in tools to Read, Grep and Glob, and `--allowedTools` approves only those. The prompt's "report only" line is an instruction; the flags are what limit the session.
 - `--restricted` confines the file tools to the working directory (and removes the tools that run commands). Without it, reads are not limited to the folder you start in: with the same flags minus `--restricted`, a test prompt read `/etc/hosts`; with `--restricted` the read was denied. The recorded run did not use it.
@@ -92,7 +92,9 @@ The inventory lives in the parent folder, so a later run never sees an old or ha
 - **Secrets:** an agent looking for cryptography will open key files and config it finds (`.p12`, `.pem`, `.env`, service plists), and what it reads goes to your model provider and can end up in the `note` and `lookedAt` text of the inventory file. Use `--restricted`, run it in a container or VM that holds only the checkout, and read those fields before you commit the file. `cbom-check` prints `note` and `lookedAt` too, so they also appear in CI logs.
 - **Untrusted input:** the code being scanned is input to the agent; a comment in vendored code can try to steer it. The checker catches rows the code contradicts, not a quietly short inventory outside the 22 patterns.
 
-**In CI:** commit `crypto-inventory.json` and run the `swift run --package-path ... cbom-check` line above. Rows cite line numbers, so an edit that changes a cited line, or moves it so the cited line no longer matches, fails the check, as does a scanner-known algorithm appearing in a file where the inventory has no row for it. A new use of an algorithm the file's row already covers does not fail it, and nor does new cryptography outside the 22 patterns; re-run the agent after crypto changes.
+**If a file shows an evidence-only row and a missing use for the same algorithm,** the row cites a call site (such as `try key.signature(for: body)`), which no scanner rule matches. Cite the line that names the type or constant instead (such as `Curve25519.Signing.PrivateKey()` or `kSecAttrKeyTypeRSA`).
+
+**In CI:** commit `crypto-inventory.json` and run the `swift run --package-path ... cbom-check` line above. Rows cite line numbers and, as the prompt asks, quote the whole line, so an edit that changes a cited line (beyond whitespace) or moves it fails the check; a row that quotes only part of the line fails only when that part changes. The check also fails when a scanner-known algorithm appears in a file where the inventory has no rule-checked row for it. A new use of an algorithm the file's row already covers does not fail it, and nor does new cryptography outside the 22 patterns; re-run the agent after crypto changes.
 
 **As a dependency:**
 

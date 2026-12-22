@@ -56,6 +56,18 @@ struct CodeLinesTests {
         #expect(lines.codeOnly[1] == "P256.Signing")
     }
 
+    @Test func newlineFollowedByACombiningMarkKeepsLineCountsEqual() {
+        let text = "let a = 1\n\u{301}let k = P256.KeyAgreement.PrivateKey()\n// x"
+        let lines = CodeLines(text)
+        #expect(lines.raw.count == 3)
+        #expect(lines.codeOnly.count == lines.raw.count)
+        let file = SourceFile(path: "U.swift", text: text)
+        #expect(Scanner.scan([file]).map(\.line) == [2])
+        let row = InventoryRow(id: "U", file: "U.swift", line: 3, evidence: "// x", algorithm: "ecdh-p256",
+                               purpose: .keyEstablishment, dataLifetime: .years, status: .confirmed)
+        #expect(Verifier.verify(Inventory(rows: [row]), against: [file]).rows.first?.problems == [.evidenceInCommentOrString])
+    }
+
     @Test func windowsLineEndings() {
         let lines = CodeLines("a\r\nP256.Signing\r\n")
         #expect(lines.raw == ["a", "P256.Signing", ""])

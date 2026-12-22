@@ -24,15 +24,18 @@ public struct CodeLines: Sendable {
     }
 
     static func blankNonCode(_ text: String) -> String {
-        let c = Array(text)
-        var out: [Character] = []
+        // Work on Unicode scalars, not Characters: a newline followed by a
+        // combining mark is one Character, and blanking it as one would lose
+        // a line break and make `raw` and `codeOnly` disagree on line count.
+        let c = Array(text.unicodeScalars)
+        var out: [Unicode.Scalar] = []
         out.reserveCapacity(c.count)
         var state = State.code
         var i = 0
 
-        func at(_ k: Int) -> Character? { k < c.count ? c[k] : nil }
+        func at(_ k: Int) -> Unicode.Scalar? { k < c.count ? c[k] : nil }
         func matches(_ s: String, from k: Int) -> Bool {
-            let p = Array(s)
+            let p = Array(s.unicodeScalars)
             guard k + p.count <= c.count else { return false }
             return Array(c[k..<(k + p.count)]) == p
         }
@@ -86,11 +89,12 @@ public struct CodeLines: Sendable {
             case .string(let hashes, let multiline):
                 let quote = multiline ? "\"\"\"" : "\""
                 let terminator = quote + String(repeating: "#", count: hashes)
+                let terminatorLength = terminator.unicodeScalars.count
                 if hashes == 0 && c[i] == "\\" && at(i + 1) != nil && at(i + 1) != "\n" {
                     blank(2)
                 } else if matches(terminator, from: i) {
                     state = .code
-                    blank(terminator.count)
+                    blank(terminatorLength)
                 } else if c[i] == "\n" && !multiline {
                     // An unterminated single-line string ends at the line break.
                     state = .code
@@ -101,6 +105,8 @@ public struct CodeLines: Sendable {
                 }
             }
         }
-        return String(out)
+        var result = String.UnicodeScalarView()
+        result.append(contentsOf: out)
+        return String(result)
     }
 }
