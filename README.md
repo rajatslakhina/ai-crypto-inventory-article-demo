@@ -6,7 +6,7 @@ A coding agent can list where an iOS codebase uses cryptography in minutes. This
 - **`cbom-check`** (command-line tool in the same package): the same check for CI. Exit code 0 pass, 1 fail, 2 bad input.
 - **`Demo.xcodeproj`**: an iPhone app that runs the check on five sample Swift files and a hand-written sample inventory with three wrong rows and an omitted RSA key.
 
-Article: (added after publish)
+Article: [Your Coding Agent Can Inventory Your iOS App's Cryptography. Make It Cite Every Line.](https://medium.com/@er.rajatlakhina/your-coding-agent-can-inventory-your-ios-apps-cryptography-make-it-cite-every-line-07e1f903b4ad)
 
 <img src="Demo/Screenshots/check.png" width="300" alt="The demo app on an iPhone Simulator: FAIL, 3 rows rejected, 3 uses missing, for a hand-written sample inventory. It lists a row cited on the wrong line, a row claiming SHA-1 where the code uses MD5, and a row that cites a comment."> <img src="Demo/Screenshots/priority.png" width="300" alt="The demo app's fix order: 1 an RSA key missing from the sample inventory (harvest now, decrypt later, lifetime unknown), 2 ECDH P-256 backup key (lifetime years), 3 an unconfirmed server-side key wrap.">
 
