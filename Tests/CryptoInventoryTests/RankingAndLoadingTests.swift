@@ -42,9 +42,11 @@ struct RankingTests {
             return RowResult(row: row, trust: .ruleChecked, problems: [])
         }
         let report = VerificationReport(
-            rows: [r("E", nil, nil), r("D", "B.swift", 2), r("C", "B.swift", 1), r("B", "A.swift", 9), r("A2", "A.swift", 9), r("A1", "A.swift", 9)],
+            rows: [r("E", nil, 1), r("D", "B.swift", 2), r("C", "B.swift", 1), r("B", "A.swift", 9), r("A2", "A.swift", 9), r("A1", "A.swift", 9)],
             missed: [], emptyInventory: false)
         #expect(Ranking.rank(report).map(\.id) == ["A1", "A2", "B", "C", "D", "E"])
+        let reversed = VerificationReport(rows: report.rows.reversed(), missed: [], emptyInventory: false)
+        #expect(Ranking.rank(reversed).map(\.id) == ["A1", "A2", "B", "C", "D", "E"])
     }
 
     @Test func seededSampleRanking() throws {

@@ -43,6 +43,13 @@ MUTANTS = [
     (S + "Ranking.swift", "if (a.line ?? Int.max) != (b.line ?? Int.max) { return (a.line ?? Int.max) < (b.line ?? Int.max) }", "if (a.line ?? Int.max) != (b.line ?? Int.max) { return (a.line ?? Int.max) > (b.line ?? Int.max) }"),
     (S + "Ranking.swift", "return a.id < b.id", "return a.id > b.id"),
     (S + "Verifier.swift", "while start + e.count <= r.count {", "while start + e.count < r.count {"),
+    (S + "Verifier.swift", "return squash(raw).contains(squashed) ? .onlyInCommentOrString : .absent", "return .absent"),
+    (S + "Verifier.swift", "if (row.lookedAt ?? []).allSatisfy({", "if (row.lookedAt ?? []).contains(where: {"),
+    (S + "Verifier.swift", "return RowResult(row: row, trust: problems.isEmpty ? .unconfirmed : .rejected, problems: problems)", "return RowResult(row: row, trust: .unconfirmed, problems: problems)"),
+    (S + "Ranking.swift", "if a.priority != b.priority { return a.priority < b.priority }", "if a.priority != b.priority { return a.priority > b.priority }"),
+    (S + "Ranking.swift", "case (_?, nil): return true", "case (_?, nil): return false"),
+    (S + "Scanner.swift", "guard !needle.isEmpty, chars.count >= needle.count else { return false }", "guard !needle.isEmpty, chars.count > needle.count else { return false }"),
+    (S + "Scanner.swift", "let after: Character? = afterIndex < chars.count ? chars[afterIndex] : nil", "let after: Character? = afterIndex < chars.count - 1 ? chars[afterIndex] : nil"),
 ]
 
 

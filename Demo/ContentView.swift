@@ -85,7 +85,7 @@ struct CheckList: View {
                             : ReportText.location(result.row.file, result.row.line),
                         note: result.trust == .unconfirmed
                             ? "looked at: \((result.row.lookedAt ?? []).joined(separator: ", "))"
-                            : "whole line is code; no scanner rule confirms the algorithm",
+                            : "whole line quoted; no scanner rule confirms the algorithm",
                         tint: .blue)
                 }
             }

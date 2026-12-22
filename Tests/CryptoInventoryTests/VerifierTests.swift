@@ -152,6 +152,19 @@ struct VerifierTests {
         #expect(verify([r], [file]).rows.first?.trust == .evidenceOnly)
     }
 
+    @Test func spacingChangedEvidenceThatIsOnlyInACommentIsRejected() {
+        // Exact text isn't on the line (extra spaces), so the collapsed-whitespace fallback decides.
+        let r = row(line: 4, evidence: "P256.KeyAgreement   in a comment")
+        #expect(verify([r]).rows.first?.problems == [.evidenceInCommentOrString])
+    }
+
+    @Test func unconfirmedRowWithNotesIsUnconfirmedNotRejected() {
+        let r = row(file: nil, line: nil, evidence: nil, algorithm: "unknown", status: .unconfirmed, lookedAt: ["", "server/"])
+        let result = verify([r]).rows.first
+        #expect(result?.trust == .unconfirmed)
+        #expect(result?.problems == [])
+    }
+
     @Test func wholeLineEvidenceIgnoresIndentationAndSpaceRuns() {
         let hmac = row(line: 6, evidence: "func t(_ d: Data,   _ key: SymmetricKey) { _ = HMAC<SHA256>.authenticationCode(for: d, using: key) }",
                        algorithm: "hmac-sha256", purpose: .authentication)

@@ -73,6 +73,8 @@ struct ScannerTests {
         #expect(!Scanner.containsToken("AES.GCM", in: "xAES.GCM"))
         #expect(Scanner.containsToken("AES.GCM", in: " AES.GCM"))
         #expect(Scanner.containsToken("AES.GCM", in: "AES.GCM"))
+        #expect(!Scanner.containsToken("AES.GCM", in: "AES.GC"))
+        #expect(Scanner.containsToken("AES.GCM", in: "AES.GCM"))
         #expect(!Scanner.containsToken("", in: "anything"))
         #expect(!Scanner.containsToken("LONGER", in: "LONG"))
     }
