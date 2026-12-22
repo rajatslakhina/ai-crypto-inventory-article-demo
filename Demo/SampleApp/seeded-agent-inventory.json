@@ -1,0 +1,28 @@
+{
+  "rows": [
+    { "id": "C1", "file": "Backup/BackupKeyExchange.swift", "line": 10,
+      "evidence": "P256.KeyAgreement.PrivateKey()", "algorithm": "ecdh-p256",
+      "purpose": "keyEstablishment", "dataLifetime": "years", "status": "confirmed" },
+    { "id": "C2", "file": "Auth/RequestSigner.swift", "line": 8,
+      "evidence": "Curve25519.Signing.PrivateKey()", "algorithm": "ed25519",
+      "purpose": "signature", "dataLifetime": "session", "status": "confirmed" },
+    { "id": "C3", "file": "Storage/LocalVault.swift", "line": 9,
+      "evidence": "AES.GCM.seal(document, using: key)", "algorithm": "aes-gcm",
+      "purpose": "encryption", "dataLifetime": "years", "status": "confirmed" },
+    { "id": "C4", "file": "Storage/LocalVault.swift", "line": 14,
+      "evidence": "Insecure.MD5.hash(data: Data(url.absoluteString.utf8))", "algorithm": "hmac-sha256",
+      "purpose": "authentication", "dataLifetime": "session", "status": "confirmed" },
+    { "id": "C5", "file": "Chat/SessionKeys.swift", "line": 7,
+      "evidence": "XWingMLKEM768X25519.PublicKey", "algorithm": "x-wing",
+      "purpose": "keyEstablishment", "dataLifetime": "months", "status": "confirmed" },
+    { "id": "C6", "file": "Chat/SessionKeys.swift", "line": 5,
+      "evidence": "P256.KeyAgreement", "algorithm": "ecdh-p256",
+      "purpose": "keyEstablishment", "dataLifetime": "months", "status": "confirmed" },
+    { "id": "C7", "algorithm": "unknown", "purpose": "encryption", "dataLifetime": "years",
+      "status": "unconfirmed", "lookedAt": ["Backup/", "the server's KMS setup is not in this folder"],
+      "note": "Server-side wrapping of backup keys" },
+    { "id": "C8", "file": "Storage/LocalVault.swift", "line": 19,
+      "evidence": "HMAC<SHA256>.authenticationCode(for: data, using: key)", "algorithm": "hmac-sha256",
+      "purpose": "authentication", "dataLifetime": "session", "status": "confirmed" }
+  ]
+}

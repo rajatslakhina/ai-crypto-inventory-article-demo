@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: xcodebuild -version && swift --version
+      - name: Build (warnings are errors)
+        run: swift build -Xswiftc -warnings-as-errors
+      - name: Test
+        run: swift test
+      - name: cbom-check fails the seeded sample inventory (exit 1 expected)
+        run: |
+          set +e
+          swift run cbom-check --root Demo/SampleApp --inventory Demo/SampleApp/seeded-agent-inventory.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+      - name: cbom-check passes the recorded live agent inventory (exit 0 expected)
+        run: swift run cbom-check --root Demo/SampleApp --inventory Evidence/live-run-1/cbom.json
+      - name: Build the demo app for the Simulator
+        run: xcodebuild -project Demo.xcodeproj -scheme Demo -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build

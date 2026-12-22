@@ -1,0 +1,7 @@
+verdict: pass
+rows: 9 (rule-checked 6, evidence-only 2, unconfirmed 1, rejected 0)
+missed by the agent: 0
+READ IT C4 Chat/SessionKeys.swift:12: aes-gcm is the agent's claim; no scanner rule covers it
+READ IT C9 Storage/LocalVault.swift:19: hmac-sha256 is the agent's claim; no scanner rule covers it
+FOLLOW UP C5: A comment on line 5 mentions an old P256.KeyAgreement path for 4.x clients, but no code in this folder uses it. It may live in a different module or an older release. (looked at: Chat/SessionKeys.swift, all other .swift files in the folder (searched for P256.KeyAgreement))
+exit code: 0

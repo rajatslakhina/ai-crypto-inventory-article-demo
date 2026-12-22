@@ -1,0 +1,97 @@
+{
+  "rows": [
+    {
+      "id": "C1",
+      "file": "Auth/RequestSigner.swift",
+      "line": 6,
+      "evidence": "private let key = Curve25519.Signing.PrivateKey()",
+      "algorithm": "ed25519",
+      "purpose": "signature",
+      "dataLifetime": "unknown",
+      "status": "confirmed"
+    },
+    {
+      "id": "C2",
+      "file": "Backup/BackupKeyExchange.swift",
+      "line": 10,
+      "evidence": "let ephemeral = P256.KeyAgreement.PrivateKey()",
+      "algorithm": "ecdh-p256",
+      "purpose": "keyEstablishment",
+      "dataLifetime": "years",
+      "status": "confirmed"
+    },
+    {
+      "id": "C3",
+      "file": "Chat/SessionKeys.swift",
+      "line": 7,
+      "evidence": "let recipient: XWingMLKEM768X25519.PublicKey",
+      "algorithm": "x-wing",
+      "purpose": "keyEstablishment",
+      "dataLifetime": "unknown",
+      "status": "confirmed"
+    },
+    {
+      "id": "C4",
+      "file": "Chat/SessionKeys.swift",
+      "line": 12,
+      "evidence": "ciphersuite: .XWingMLKEM768X25519_SHA256_AES_GCM_256,",
+      "algorithm": "aes-gcm",
+      "purpose": "encryption",
+      "dataLifetime": "unknown",
+      "status": "confirmed"
+    },
+    {
+      "id": "C5",
+      "file": "Chat/SessionKeys.swift",
+      "algorithm": "ecdh-p256",
+      "purpose": "keyEstablishment",
+      "dataLifetime": "unknown",
+      "status": "unconfirmed",
+      "lookedAt": [
+        "Chat/SessionKeys.swift",
+        "all other .swift files in the folder (searched for P256.KeyAgreement)"
+      ],
+      "note": "A comment on line 5 mentions an old P256.KeyAgreement path for 4.x clients, but no code in this folder uses it. It may live in a different module or an older release."
+    },
+    {
+      "id": "C6",
+      "file": "Legacy/LegacyKeychain.swift",
+      "line": 8,
+      "evidence": "kSecAttrKeyType as String: kSecAttrKeyTypeRSA,",
+      "algorithm": "rsa",
+      "purpose": "encryption",
+      "dataLifetime": "unknown",
+      "status": "confirmed"
+    },
+    {
+      "id": "C7",
+      "file": "Storage/LocalVault.swift",
+      "line": 9,
+      "evidence": "let box = try AES.GCM.seal(document, using: key)",
+      "algorithm": "aes-gcm",
+      "purpose": "encryption",
+      "dataLifetime": "unknown",
+      "status": "confirmed"
+    },
+    {
+      "id": "C8",
+      "file": "Storage/LocalVault.swift",
+      "line": 14,
+      "evidence": "let digest = Insecure.MD5.hash(data: Data(url.absoluteString.utf8))",
+      "algorithm": "md5",
+      "purpose": "hashing",
+      "dataLifetime": "unknown",
+      "status": "confirmed"
+    },
+    {
+      "id": "C9",
+      "file": "Storage/LocalVault.swift",
+      "line": 19,
+      "evidence": "Data(HMAC<SHA256>.authenticationCode(for: data, using: key))",
+      "algorithm": "hmac-sha256",
+      "purpose": "authentication",
+      "dataLifetime": "unknown",
+      "status": "confirmed"
+    }
+  ]
+}
