@@ -50,9 +50,9 @@ struct CheckList: View {
                     Text(report.verdict == .pass ? "PASS" : "FAIL")
                         .font(.title.bold())
                         .foregroundStyle(report.verdict == .pass ? .green : .red)
-                    Text("\(report.count(.rejected)) rows rejected · \(report.missed.count) uses missed")
+                    Text("\(report.count(.rejected)) rows rejected · \(report.missed.count) uses missing")
                         .font(.headline)
-                    Text("Sample agent inventory, hand-written with one mistake of each kind, checked against 5 sample Swift files.")
+                    Text("Hand-written sample inventory with three wrong rows and an omitted RSA key, checked against 5 sample Swift files.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -85,7 +85,7 @@ struct CheckList: View {
                             : ReportText.location(result.row.file, result.row.line),
                         note: result.trust == .unconfirmed
                             ? "looked at: \((result.row.lookedAt ?? []).joined(separator: ", "))"
-                            : "evidence is in code; no scanner rule checks the algorithm",
+                            : "whole line is code; no scanner rule confirms the algorithm",
                         tint: .blue)
                 }
             }
@@ -107,7 +107,7 @@ struct PriorityList: View {
     var body: some View {
         List {
             Section {
-                Text("Missed uses have no lifetime from the agent, so they rank as long-lived.")
+                Text("Uses missing from the inventory have no lifetime, so they rank as long-lived.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -125,7 +125,7 @@ struct PriorityList: View {
                             .font(.caption)
                         Text(source(item.source))
                             .font(.caption2.bold())
-                            .foregroundStyle(item.source == .missedByAgent ? .orange : .secondary)
+                            .foregroundStyle(item.source == .missingFromInventory ? .orange : .secondary)
                     }
                 }
                 .padding(.vertical, 2)
@@ -145,10 +145,10 @@ struct PriorityList: View {
 
     private func source(_ s: ItemSource) -> String {
         switch s {
-        case .ruleChecked: return "agent row, rule-checked"
-        case .evidenceOnly: return "agent row, read it yourself"
-        case .unconfirmed: return "agent row, unconfirmed"
-        case .missedByAgent: return "MISSED BY THE AGENT"
+        case .ruleChecked: return "inventory row, rule-checked"
+        case .evidenceOnly: return "inventory row, read it yourself"
+        case .unconfirmed: return "inventory row, unconfirmed"
+        case .missingFromInventory: return "MISSING FROM THE INVENTORY"
         }
     }
 }

@@ -23,9 +23,15 @@ xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl status_bar "$UDID" override --time "09:41" --batteryState charged --batteryLevel 100 || true
 xcrun simctl install "$UDID" "$APP"
 
+DATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data)
 for screen in check priority; do
+  MARKER="$DATA/Documents/rendered-$screen"
+  rm -f "$MARKER"
   PID=$(xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" -screen "$screen" | awk '{print $NF}')
-  sleep 6
+  for _ in $(seq 1 60); do [[ -f "$MARKER" ]] && break; sleep 1; done
+  [[ -f "$MARKER" ]] || { echo "screen $screen: no rendered marker after 60 s"; exit 1; }
+  echo "screen $screen: rendered marker found"
+  sleep 2  # let the list finish laying out before the screenshot
   SERVICES=$(xcrun simctl spawn "$UDID" launchctl list)
   if [[ "$SERVICES" == *"$BUNDLE"* ]]; then
     echo "screen $screen: process alive (pid $PID)"

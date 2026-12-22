@@ -17,7 +17,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 (node24)
         with:
           persist-credentials: false
       - name: Toolchain
@@ -26,14 +26,31 @@ jobs:
         run: swift build -Xswiftc -warnings-as-errors
       - name: Test
         run: swift test
-      - name: cbom-check fails the seeded sample inventory (exit 1 expected)
+      - name: cbom-check exit codes (0 live run, 1 seeded sample, 2 bad input)
         run: |
-          set +e
-          swift run cbom-check --root Demo/SampleApp --inventory Demo/SampleApp/seeded-agent-inventory.json
-          code=$?
-          set -e
-          test "$code" -eq 1
-      - name: cbom-check passes the recorded live agent inventory (exit 0 expected)
-        run: swift run cbom-check --root Demo/SampleApp --inventory Evidence/live-run-1/cbom.json
+          out="$RUNNER_TEMP/cbom-check"
+          mkdir -p "$out"
+          expect() {
+            want=$1; name=$2; shift 2
+            set +e
+            swift run cbom-check "$@" > "$out/$name.txt" 2>&1
+            code=$?
+            set -e
+            echo "$name: exit $code (expected $want)"
+            test "$code" -eq "$want"
+          }
+          expect 0 live-run --root Demo/SampleApp --inventory Evidence/live-run-1/cbom.json
+          expect 1 seeded --root Demo/SampleApp --inventory Demo/SampleApp/seeded-sample-inventory.json
+          printf 'not json' > "$RUNNER_TEMP/bad.json"
+          expect 2 invalid-json --root Demo/SampleApp --inventory "$RUNNER_TEMP/bad.json"
+          : > "$RUNNER_TEMP/empty.json"
+          expect 2 empty-file --root Demo/SampleApp --inventory "$RUNNER_TEMP/empty.json"
       - name: Build the demo app for the Simulator
         run: xcodebuild -project Demo.xcodeproj -scheme Demo -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
+      - name: Upload cbom-check output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (node24)
+        with:
+          name: cbom-check-output
+          path: ${{ runner.temp }}/cbom-check
+          if-no-files-found: ignore

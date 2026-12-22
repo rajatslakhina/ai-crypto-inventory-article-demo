@@ -70,6 +70,8 @@ struct ScannerTests {
         #expect(Scanner.containsToken("P256.KeyAgreement", in: "SecureEnclave.P256.KeyAgreement.PrivateKey()"))
         #expect(Scanner.containsToken("MLKEM768", in: "MLKEM768.PrivateKey()"))
         #expect(!Scanner.containsToken("AES.GCM", in: "AES.GCMX"))
+        #expect(!Scanner.containsToken("AES.GCM", in: "xAES.GCM"))
+        #expect(Scanner.containsToken("AES.GCM", in: " AES.GCM"))
         #expect(Scanner.containsToken("AES.GCM", in: "AES.GCM"))
         #expect(!Scanner.containsToken("", in: "anything"))
         #expect(!Scanner.containsToken("LONGER", in: "LONG"))
@@ -137,6 +139,6 @@ enum SampleApp {
     static func files() throws -> [SourceFile] { try SourceLoader.swiftFiles(under: root) }
 
     static func seededInventory() throws -> Inventory {
-        try InventoryLoader.decode(Data(contentsOf: root.appendingPathComponent("seeded-agent-inventory.json")))
+        try InventoryLoader.decode(Data(contentsOf: root.appendingPathComponent("seeded-sample-inventory.json")))
     }
 }

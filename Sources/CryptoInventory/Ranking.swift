@@ -26,9 +26,9 @@ public enum ItemSource: String, Sendable, Equatable {
     case evidenceOnly
     /// The agent could not confirm it. Still ranked, flagged for a person.
     case unconfirmed
-    /// Found by the scanner but missing from (or wrong in) the agent's
-    /// inventory. Its lifetime is unknown, so it ranks as long-lived.
-    case missedByAgent
+    /// Found by the scanner but missing from (or wrong in) the inventory.
+    /// Its lifetime is unknown, so it ranks as long-lived.
+    case missingFromInventory
 }
 
 public struct RankedItem: Sendable, Equatable, Identifiable {
@@ -97,7 +97,7 @@ public enum Ranking {
             items.append(RankedItem(
                 id: "scan:\(finding.file):\(finding.line):\(finding.algorithm)",
                 file: finding.file, line: finding.line, algorithm: finding.algorithm,
-                purpose: finding.purpose, dataLifetime: .unknown, source: .missedByAgent,
+                purpose: finding.purpose, dataLifetime: .unknown, source: .missingFromInventory,
                 priority: priority(risk: risk, purpose: finding.purpose, lifetime: .unknown)))
         }
         return items.sorted { a, b in

@@ -5,11 +5,13 @@ public enum LoadError: Error, Equatable {
     case noSwiftFiles(String)
     case unreadable(String)
     case invalidInventory(String)
+    case outsideRoot(String)
 }
 
 public enum SourceLoader {
-    /// Reads every `.swift` file under `root`, skipping hidden folders and
-    /// `.build`. Paths are relative to `root`, with `/` separators, sorted.
+    /// Reads every `.swift` file under `root`, skipping hidden files and
+    /// folders (so `.build` and `.git` too). A file that resolves outside
+    /// `root` through a symlink is an error. Paths are relative to `root`, with `/` separators, sorted.
     public static func swiftFiles(under root: URL) throws -> [SourceFile] {
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: root.path, isDirectory: &isDirectory), isDirectory.boolValue else {
@@ -23,10 +25,10 @@ public enum SourceLoader {
 
         var files: [SourceFile] = []
         for case let url as URL in walker {
-            if url.lastPathComponent == ".build" { walker.skipDescendants(); continue }
             guard url.pathExtension == "swift" else { continue }
             let full = url.standardizedFileURL.resolvingSymlinksInPath().path
-            guard full.hasPrefix(prefix) else { continue }
+            // Fail closed: a file that resolves outside the root is an error, never a skip.
+            guard full.hasPrefix(prefix) else { throw LoadError.outsideRoot(url.path) }
             guard let text = try? String(contentsOf: url, encoding: .utf8) else {
                 throw LoadError.unreadable(full)
             }

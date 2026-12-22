@@ -11,3 +11,6 @@ Rules:
 - dataLifetime is how long the protected data must stay secret (or, for a signature, stay trusted). Use what the code or its comments say. If nothing says, write "unknown". Do not guess.
 - If you suspect cryptography you cannot see (a binary dependency, a server, a config file), add a row with "status":"unconfirmed", "algorithm":"unknown" unless you know it, "lookedAt": [the places you searched], and a "note".
 - Never use an ID outside the list. If nothing fits, make the row unconfirmed with "algorithm":"unknown" and explain in "note".
+- Every row needs "purpose" and "dataLifetime", unconfirmed rows included. Give every row a different "id".
+- For "evidence", copy the whole line.
+- One row per algorithm per file: if a file uses an algorithm on several lines, cite one line and give the longest lifetime that applies anywhere in that file.

@@ -32,7 +32,19 @@ MUTANTS = [
     (S + "CodeLines.swift", "state = depth == 1 ? .code : .blockComment(depth: depth - 1)", "state = .code"),
     (S + "CodeLines.swift", "} else if c[i] == \"\\n\" && !multiline {", "} else if c[i] == \"\\n\" {"),
     (S + "Loading.swift", "guard !files.isEmpty else { throw LoadError.noSwiftFiles(root.path) }", ""),
+    (S + "Loading.swift", "guard full.hasPrefix(prefix) else { throw LoadError.outsideRoot(url.path) }", "guard full.hasPrefix(prefix) else { continue }"),
+    (S + "Scanner.swift", "let before: Character? = start > 0 ? chars[start - 1] : nil", "let before: Character? = start > 1 ? chars[start - 1] : nil"),
+    (S + "Scanner.swift", "while start + needle.count <= chars.count {", "while start + needle.count < chars.count {"),
+    (S + "Verifier.swift", "if !Scanner.containsToken(rule.token, in: evidence) { problems.append(.evidenceTooWeak) }", ""),
+    (S + "Verifier.swift", "if squash(evidence) != squash(rawLine) { problems.append(.evidenceTooWeak) }", ""),
+    (S + "Verifier.swift", "if scannerKnowsClaim && !lineRules.isEmpty {", "if !lineRules.isEmpty {"),
+    (S + "Ranking.swift", "case let (x?, y?) where x != y: return x < y", "case let (x?, y?) where x != y: return x > y"),
+    (S + "Ranking.swift", "case (nil, _?): return false", "case (nil, _?): return true"),
+    (S + "Ranking.swift", "if (a.line ?? Int.max) != (b.line ?? Int.max) { return (a.line ?? Int.max) < (b.line ?? Int.max) }", "if (a.line ?? Int.max) != (b.line ?? Int.max) { return (a.line ?? Int.max) > (b.line ?? Int.max) }"),
+    (S + "Ranking.swift", "return a.id < b.id", "return a.id > b.id"),
+    (S + "Verifier.swift", "while start + e.count <= r.count {", "while start + e.count < r.count {"),
 ]
+
 
 def main() -> int:
     bad = 0

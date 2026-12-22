@@ -83,7 +83,7 @@ struct VerifierTests {
     }
 
     @Test func evidenceOnlyAndUnconfirmedDoNotFail() {
-        let hmac = row("R2", line: 6, evidence: "HMAC<SHA256>.authenticationCode(for: d, using: key)",
+        let hmac = row("R2", line: 6, evidence: "func t(_ d: Data, _ key: SymmetricKey) { _ = HMAC<SHA256>.authenticationCode(for: d, using: key) }",
                        algorithm: "hmac-sha256", purpose: .authentication, lifetime: .session)
         let kms = row("R3", file: nil, line: nil, evidence: nil, algorithm: "unknown",
                       status: .unconfirmed, lookedAt: ["server/"])
@@ -95,7 +95,7 @@ struct VerifierTests {
     }
 
     @Test func evidenceOnlyRowDoesNotCoverAFinding() {
-        let hmac = row("R2", line: 6, evidence: "HMAC<SHA256>.authenticationCode(for: d, using: key)",
+        let hmac = row("R2", line: 6, evidence: "func t(_ d: Data, _ key: SymmetricKey) { _ = HMAC<SHA256>.authenticationCode(for: d, using: key) }",
                        algorithm: "ecdh-p256")
         let report = verify([hmac])
         #expect(report.rows.first?.trust == .evidenceOnly)
@@ -125,12 +125,37 @@ struct VerifierTests {
         (row(purpose: .encryption), RowProblem.purposeMismatch(scannerSays: .keyEstablishment)),
         (row(status: .unconfirmed), RowProblem.unconfirmedWithoutSearchNotes),
         (row(status: .unconfirmed, lookedAt: []), RowProblem.unconfirmedWithoutSearchNotes),
-        (row(status: .unconfirmed, lookedAt: [" "]), RowProblem.unconfirmedWithoutSearchNotes)
+        (row(status: .unconfirmed, lookedAt: [" "]), RowProblem.unconfirmedWithoutSearchNotes),
+        (row(evidence: "let e ="), RowProblem.evidenceTooWeak),
+        (row(line: 6, evidence: "HMAC<SHA256>", algorithm: "hmac-sha256", purpose: .authentication), RowProblem.evidenceTooWeak)
     ])
     func eachProblemRejectsTheRow(_ input: InventoryRow, _ expected: RowProblem) {
         let result = verify([input]).rows.first
         #expect(result?.trust == .rejected)
-        #expect(result?.problems.contains(expected) == true, "got \(String(describing: result?.problems))")
+        #expect(result?.problems == [expected])
+    }
+
+    @Test func claimTheScannerCannotSeeIsEvidenceOnlyEvenBesideAnotherRule() {
+        let line = "let b = try AES.GCM.seal(d, using: key); let t = HMAC<SHA256>.authenticationCode(for: d, using: key)"
+        let file = SourceFile(path: "M.swift", text: line)
+        let hmac = row(file: "M.swift", line: 1, evidence: line, algorithm: "hmac-sha256", purpose: .authentication)
+        let wrong = row("R2", file: "M.swift", line: 1, evidence: line, algorithm: "x25519")
+        let results = verify([hmac, wrong], [file]).rows
+        #expect(results.map(\.trust) == [.evidenceOnly, .rejected])
+        #expect(results[1].problems == [.algorithmMismatch(scannerSays: ["aes-gcm"])])
+    }
+
+    @Test func wholeLineEvidenceWithAStringLiteralCountsAsCode() {
+        let line = #"let tag = Data("v1".utf8)"#
+        let file = SourceFile(path: "T.swift", text: line)
+        let r = row(file: "T.swift", line: 1, evidence: line, algorithm: "hmac-sha256", purpose: .authentication)
+        #expect(verify([r], [file]).rows.first?.trust == .evidenceOnly)
+    }
+
+    @Test func wholeLineEvidenceIgnoresIndentationAndSpaceRuns() {
+        let hmac = row(line: 6, evidence: "func t(_ d: Data,   _ key: SymmetricKey) { _ = HMAC<SHA256>.authenticationCode(for: d, using: key) }",
+                       algorithm: "hmac-sha256", purpose: .authentication)
+        #expect(verify([hmac]).rows.first?.trust == .evidenceOnly)
     }
 
     @Test func lineBoundsAreInclusive() {

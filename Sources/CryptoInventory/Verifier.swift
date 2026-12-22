@@ -9,6 +9,9 @@ public enum RowProblem: Sendable, Equatable, Hashable {
     case fileNotFound
     case lineOutOfRange(lineCount: Int)
     case missingEvidence
+    /// A rule-checked row's evidence must include the API the scanner
+    /// matched; any other row's evidence must be the whole line.
+    case evidenceTooWeak
     case evidenceNotOnLine
     case evidenceInCommentOrString
     case algorithmMismatch(scannerSays: [String])
@@ -20,9 +23,12 @@ public enum RowProblem: Sendable, Equatable, Hashable {
 public enum RowTrust: String, Sendable, Equatable {
     /// The cited line holds the evidence in code, and a scanner rule on that
     /// line agrees with the algorithm (and purpose, where the rule knows it).
+    /// The data lifetime, and the purpose when the rule doesn't know it, are
+    /// still the agent's claims.
     case ruleChecked
-    /// The evidence is in code on the cited line, but no scanner rule covers
-    /// it, so the algorithm is the agent's claim. A person should read it.
+    /// The evidence is the whole cited line and is code, but no scanner rule
+    /// confirms the algorithm (none matches the line, or the scanner has no
+    /// rule for that algorithm), so it is the agent's claim. A person reads it.
     case evidenceOnly
     /// The agent says it could not confirm this use. A person must follow up.
     case unconfirmed
@@ -125,18 +131,25 @@ public enum Verifier {
             }
 
             let lineRules = Scanner.rules(matching: codeLine)
-            if lineRules.isEmpty {
-                return RowResult(row: row, trust: problems.isEmpty ? .evidenceOnly : .rejected, problems: problems)
-            }
             if let rule = lineRules.first(where: { $0.algorithm == info.id }) {
+                // Rule-checked: the evidence must include the API the scanner matched.
+                if !Scanner.containsToken(rule.token, in: evidence) { problems.append(.evidenceTooWeak) }
                 if let expected = rule.purpose, expected != row.purpose {
                     problems.append(.purposeMismatch(scannerSays: expected))
                 }
-            } else {
+                return RowResult(row: row, trust: problems.isEmpty ? .ruleChecked : .rejected, problems: problems)
+            }
+            let scannerKnowsClaim = ScanRules.all.contains { $0.algorithm == info.id }
+            if scannerKnowsClaim && !lineRules.isEmpty {
+                // The scanner could see the claimed algorithm, and sees something else here.
                 let ids = Array(Set(lineRules.map(\.algorithm))).sorted()
                 problems.append(.algorithmMismatch(scannerSays: ids))
+                return RowResult(row: row, trust: .rejected, problems: problems)
             }
-            return RowResult(row: row, trust: problems.isEmpty ? .ruleChecked : .rejected, problems: problems)
+            // Evidence-only: no rule confirms the claim, so the evidence must be
+            // the whole line (ignoring indentation and runs of spaces).
+            if squash(evidence) != squash(rawLine) { problems.append(.evidenceTooWeak) }
+            return RowResult(row: row, trust: problems.isEmpty ? .evidenceOnly : .rejected, problems: problems)
         }
 
         // The inventory is kept at one row per algorithm per file: a type

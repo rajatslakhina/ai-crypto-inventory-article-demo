@@ -10,8 +10,8 @@
       "evidence": "AES.GCM.seal(document, using: key)", "algorithm": "aes-gcm",
       "purpose": "encryption", "dataLifetime": "years", "status": "confirmed" },
     { "id": "C4", "file": "Storage/LocalVault.swift", "line": 14,
-      "evidence": "Insecure.MD5.hash(data: Data(url.absoluteString.utf8))", "algorithm": "hmac-sha256",
-      "purpose": "authentication", "dataLifetime": "session", "status": "confirmed" },
+      "evidence": "Insecure.MD5.hash(data: Data(url.absoluteString.utf8))", "algorithm": "sha1",
+      "purpose": "hashing", "dataLifetime": "session", "status": "confirmed" },
     { "id": "C5", "file": "Chat/SessionKeys.swift", "line": 7,
       "evidence": "XWingMLKEM768X25519.PublicKey", "algorithm": "x-wing",
       "purpose": "keyEstablishment", "dataLifetime": "months", "status": "confirmed" },
@@ -22,7 +22,7 @@
       "status": "unconfirmed", "lookedAt": ["Backup/", "the server's KMS setup is not in this folder"],
       "note": "Server-side wrapping of backup keys" },
     { "id": "C8", "file": "Storage/LocalVault.swift", "line": 19,
-      "evidence": "HMAC<SHA256>.authenticationCode(for: data, using: key)", "algorithm": "hmac-sha256",
+      "evidence": "Data(HMAC<SHA256>.authenticationCode(for: data, using: key))", "algorithm": "hmac-sha256",
       "purpose": "authentication", "dataLifetime": "session", "status": "confirmed" }
   ]
 }
